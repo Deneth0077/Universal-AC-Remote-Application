@@ -7,6 +7,7 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { CapabilityBanner } from "@/components/capability-banner";
+import { ApkDownloadButton } from "@/components/apk-download-button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -58,6 +59,19 @@ export default function SettingsPage() {
     <AppShell title="Application Settings">
       <div className="max-w-2xl mx-auto space-y-6">
         <CapabilityBanner />
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Android IR Blaster App (APK)</CardTitle>
+            <CardDescription>
+              Install the Capacitor Android wrapper to control ACs directly via
+              your phone&apos;s built-in IR blaster.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ApkDownloadButton />
+          </CardContent>
+        </Card>
 
         <Card>
           <CardHeader>

@@ -3,6 +3,7 @@ import { HelpCircle, Smartphone, Wifi, ShieldAlert } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CapabilityBanner } from "@/components/capability-banner";
+import { ApkDownloadButton } from "@/components/apk-download-button";
 import { Button } from "@/components/ui/button";
 
 export default function HelpPage() {
@@ -11,14 +12,14 @@ export default function HelpPage() {
       <div className="max-w-3xl mx-auto space-y-6">
         <CapabilityBanner />
 
-        <Card>
+        <Card id="apk">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Smartphone className="h-5 w-5 text-sky-500" />
               Why can&apos;t a web browser use my phone&apos;s IR Blaster?
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-sm text-slate-600 dark:text-slate-400 space-y-2 leading-relaxed">
+          <CardContent className="text-sm text-slate-600 dark:text-slate-400 space-y-3 leading-relaxed">
             <p>
               Web standards (Chrome, Safari, Firefox, Edge) do not expose an API
               to access Android&apos;s <code className="font-mono">ConsumerIrManager</code>{" "}
@@ -26,12 +27,16 @@ export default function HelpPage() {
             </p>
             <p>
               To support phones with built-in IR blasters (such as Xiaomi,
-              Poco, or older Samsung/Huawei models), this application includes a
-              future-compatible <code className="font-mono">window.AndroidIRBridge</code>{" "}
-              interface. When packaged inside a native Android WebView or
-              Capacitor plugin, IR commands are routed directly to the phone&apos;s
-              IR emitter.
+              Poco, or older Samsung/Huawei models), this repository includes a
+              Capacitor Android project with <code className="font-mono">AndroidIRBridge</code>.
+              Build the APK via GitHub Actions or Android Studio, then either
+              place it at <code className="font-mono">public/downloads/universal-ac-remote.apk</code>{" "}
+              or set <code className="font-mono">NEXT_PUBLIC_APK_DOWNLOAD_URL</code>{" "}
+              to enable direct download below:
             </p>
+            <div className="pt-1">
+              <ApkDownloadButton />
+            </div>
           </CardContent>
         </Card>
 

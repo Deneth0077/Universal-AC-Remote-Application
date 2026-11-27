@@ -35,6 +35,7 @@ import { dispatchViaAndroidIRBridge } from "@/lib/integrations/android-ir-bridge
 import { detectDeviceCapabilities } from "@/lib/integrations/capability";
 import { cToF } from "@/lib/utils";
 import { TemperatureDial } from "./remote/temperature-dial";
+import { ApkDownloadButton } from "./apk-download-button";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 
@@ -519,6 +520,12 @@ export function MobileRemoteHome() {
           </Button>
         </div>
       </div>
+
+      {!capability?.hasNativeIRBridge && (
+        <div className="flex justify-center pt-1">
+          <ApkDownloadButton compact />
+        </div>
+      )}
     </div>
   );
 }
