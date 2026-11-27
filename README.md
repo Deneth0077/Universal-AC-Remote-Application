@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Universal AC Remote
 
-## Getting Started
+A production-quality, mobile-first Next.js App Router + MongoDB Atlas smart-home application for controlling compatible Air Conditioners across smartphones and desktop browsers.
 
-First, run the development server:
+## Key Technical Principles
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Honest Hardware & IR Capability Detection**: Standard web browsers cannot access built-in smartphone Infrared (IR) blasters (`ConsumerIrManager` on Android). This app never claims browser detection can detect an IR blaster and never simulates successful AC commands when no real control channel is configured.
+- **Native Android IR Bridge Ready**: Includes a typed `window.AndroidIRBridge` interface (`src/lib/integrations/android-ir-bridge.ts`) for packaging inside a native Android WebView or Capacitor shell.
+- **Modular Wi-Fi AC Adapters**: Supports Samsung SmartThings, Sensibo Cloud, and custom Wi-Fi HTTP Bridges (Home Assistant / ESPHome / Tasmota) with AES-256-GCM encrypted token storage.
+- **14+ Seeded AC Brands**: Samsung, LG, Panasonic, Daikin, Mitsubishi Electric, Gree, Haier, Hisense, Midea, Carrier, Toshiba, Hitachi, Sharp, and Fujitsu.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Tech Stack
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Frontend**: Next.js 16 (App Router), TypeScript, Tailwind CSS v4, shadcn/ui-style components, Lucide Icons, React Hook Form, Zod, TanStack Query, `next-themes`, `sonner`
+- **Backend**: Next.js Route Handlers, Node.js, MongoDB Atlas + Mongoose, JWT (`jose` HttpOnly cookies), `bcryptjs`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Local Setup
 
-## Learn More
+1. **Install dependencies**:
+   ```bash
+   npm install
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+2. **Configure environment variables**:
+   Copy `.env.example` to `.env.local` and fill in your values:
+   ```bash
+   cp .env.example .env.local
+   ```
+   - `MONGODB_URI`: Your MongoDB Atlas connection string.
+   - `JWT_SECRET`: Random 32+ character string (`openssl rand -base64 32`).
+   - `ENCRYPTION_KEY`: 64-character hex key for AES-256-GCM token encryption (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`).
+   - `NEXT_PUBLIC_APP_URL`: `http://localhost:3000` in development.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3. **Run development server**:
+   ```bash
+   npm run dev
+   ```
+   Brands, models, and remote configurations are automatically seeded on the first request to `/api/brands`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Production Deployment
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Provision a **MongoDB Atlas** cluster and whitelist your hosting provider's IP (or configure VPC peering).
+2. Set `MONGODB_URI`, `JWT_SECRET`, `ENCRYPTION_KEY`, and `NEXT_PUBLIC_APP_URL` in your hosting environment (Vercel, Railway, Render, or Docker).
+3. Build and start:
+   ```bash
+   npm run build
+   npm run start
+   ```
+4. Verify database connectivity at `GET /api/health`.
