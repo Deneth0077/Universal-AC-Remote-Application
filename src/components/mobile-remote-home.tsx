@@ -43,6 +43,7 @@ const emptySubscribe = () => () => {};
 const QUICK_BRANDS = [
   "Samsung",
   "LG",
+  "Singer",
   "Daikin",
   "Panasonic",
   "Mitsubishi Electric",

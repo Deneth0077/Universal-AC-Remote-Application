@@ -455,6 +455,50 @@ const BRAND_DATA: SeedBrandSpec[] = [
       },
     ],
   },
+  {
+    name: "Singer",
+    slug: "singer",
+    logo: "SIN",
+    description:
+      "Singer Green Inverter and Geo Inverter residential split air conditioners.",
+    supportedProtocols: ["SINGER_IR", "WIFI_WEBHOOK", "SENSIBO_BRIDGE"],
+    verificationNote:
+      "Singer residential split ACs commonly use Midea/Gree-compatible 38kHz IR frames; Wi-Fi requires Sensibo or a local HTTP bridge.",
+    models: [
+      {
+        modelName: "Green Inverter 12000 BTU",
+        modelNumber: "SAS12GWI",
+        protocol: "SINGER_IR",
+        verified: false,
+        features: {
+          modes: ["cool", "dry", "fan", "auto"],
+          fanSpeeds: ["auto", "low", "medium", "high", "turbo"],
+          minTempC: 16,
+          maxTempC: 30,
+          swing: true,
+          sleep: true,
+          turbo: true,
+          timer: true,
+        },
+      },
+      {
+        modelName: "Geo Inverter 18000 BTU",
+        modelNumber: "SAS18GEO",
+        protocol: "WIFI_WEBHOOK",
+        verified: false,
+        features: {
+          modes: ["cool", "dry", "fan", "auto"],
+          fanSpeeds: ["auto", "low", "medium", "high", "turbo"],
+          minTempC: 17,
+          maxTempC: 30,
+          swing: true,
+          sleep: true,
+          turbo: true,
+          timer: true,
+        },
+      },
+    ],
+  },
 ];
 
 let seedPromise: Promise<void> | null = null;
