@@ -1,10 +1,10 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
 /**
  * Public-first proxy: all remote, device, brand, and dashboard routes
  * are accessible without mandatory login.
  */
-export async function proxy(_request: NextRequest) {
+export async function proxy() {
   return NextResponse.next();
 }
 
