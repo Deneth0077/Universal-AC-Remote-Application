@@ -8,6 +8,12 @@ import {
   verifySessionToken,
 } from "./jwt";
 
+export const GUEST_SESSION: SessionPayload = {
+  userId: "000000000000000000000001",
+  email: "guest@universal-ac.local",
+  name: "Guest",
+};
+
 export async function getSession(): Promise<SessionPayload | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
@@ -15,12 +21,13 @@ export async function getSession(): Promise<SessionPayload | null> {
   return verifySessionToken(token);
 }
 
+/**
+ * Returns the authenticated user's session, or falls back to the
+ * shared Guest workspace so anyone can use the app without logging in.
+ */
 export async function requireSession(): Promise<SessionPayload> {
   const session = await getSession();
-  if (!session) {
-    throw new Error("UNAUTHORIZED");
-  }
-  return session;
+  return session ?? GUEST_SESSION;
 }
 
 export async function setSessionCookie(
@@ -52,7 +59,7 @@ export function clearSessionCookie(response: NextResponse): void {
  */
 export function verifyCsrfOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
-  if (!origin) return true; // Same-origin non-browser or server calls
+  if (!origin) return true;
   const host = request.headers.get("host");
   if (!host) return false;
   try {
@@ -62,4 +69,3 @@ export function verifyCsrfOrigin(request: Request): boolean {
     return false;
   }
 }
-

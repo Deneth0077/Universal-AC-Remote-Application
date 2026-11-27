@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2, ArrowLeft } from "lucide-react";
@@ -20,7 +20,6 @@ function AddDeviceForm() {
   const initialModelId = searchParams.get("model") || "";
 
   const [selectedBrandSlug, setSelectedBrandSlug] = useState(initialBrandSlug);
-  const [selectedBrandId, setSelectedBrandId] = useState("");
   const [selectedModelId, setSelectedModelId] = useState(initialModelId);
   const [deviceName, setDeviceName] = useState("");
   const [room, setRoom] = useState("Living Room");
@@ -39,15 +38,15 @@ function AddDeviceForm() {
     },
   });
 
-  const brands: Array<{ _id: string; name: string; slug: string }> =
-    brandsData?.brands || [];
+  const brands: Array<{ _id: string; name: string; slug: string }> = useMemo(
+    () => brandsData?.brands || [],
+    [brandsData]
+  );
 
-  useEffect(() => {
-    if (selectedBrandSlug && brands.length > 0) {
-      const match = brands.find((b) => b.slug === selectedBrandSlug);
-      if (match) setSelectedBrandId(match._id);
-    }
-  }, [selectedBrandSlug, brands]);
+  const selectedBrandId = useMemo(
+    () => brands.find((b) => b.slug === selectedBrandSlug)?._id || "",
+    [brands, selectedBrandSlug]
+  );
 
   const { data: modelsData } = useQuery({
     queryKey: ["brand-models", selectedBrandSlug],
@@ -130,10 +129,7 @@ function AddDeviceForm() {
                 className="flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-800 dark:bg-slate-950"
                 value={selectedBrandSlug}
                 onChange={(e) => {
-                  const slug = e.target.value;
-                  setSelectedBrandSlug(slug);
-                  const match = brands.find((b) => b.slug === slug);
-                  setSelectedBrandId(match?._id || "");
+                  setSelectedBrandSlug(e.target.value);
                   setSelectedModelId("");
                 }}
                 required

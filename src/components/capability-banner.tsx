@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -10,9 +10,10 @@ import {
   Info,
 } from "lucide-react";
 import { detectDeviceCapabilities } from "@/lib/integrations/capability";
-import type { DeviceCapabilityReport } from "@/types/ac";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+
+const emptySubscribe = () => () => {};
 
 export function CapabilityBanner({
   hasConfiguredWifiDevice = false,
@@ -21,11 +22,16 @@ export function CapabilityBanner({
   hasConfiguredWifiDevice?: boolean;
   compact?: boolean;
 }) {
-  const [report, setReport] = useState<DeviceCapabilityReport | null>(null);
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
-  useEffect(() => {
-    setReport(detectDeviceCapabilities(hasConfiguredWifiDevice));
-  }, [hasConfiguredWifiDevice]);
+  const report = useMemo(
+    () => (isClient ? detectDeviceCapabilities(hasConfiguredWifiDevice) : null),
+    [isClient, hasConfiguredWifiDevice]
+  );
 
   if (!report) return null;
 
@@ -98,4 +104,3 @@ export function CapabilityBanner({
     </Card>
   );
 }
-

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTheme } from "next-themes";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
@@ -24,14 +24,11 @@ export default function SettingsPage() {
     },
   });
 
-  const [unit, setUnit] = useState<"C" | "F">("C");
+  const [unitOverride, setUnitOverride] = useState<"C" | "F" | null>(null);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    if (data?.user?.preferences?.temperatureUnit) {
-      setUnit(data.user.preferences.temperatureUnit);
-    }
-  }, [data]);
+  const unit: "C" | "F" =
+    unitOverride ?? data?.user?.preferences?.temperatureUnit ?? "C";
 
   async function savePreferences() {
     setSaving(true);
@@ -93,14 +90,14 @@ export default function SettingsPage() {
                 <Button
                   type="button"
                   variant={unit === "C" ? "default" : "outline"}
-                  onClick={() => setUnit("C")}
+                  onClick={() => setUnitOverride("C")}
                 >
                   Celsius (°C)
                 </Button>
                 <Button
                   type="button"
                   variant={unit === "F" ? "default" : "outline"}
-                  onClick={() => setUnit("F")}
+                  onClick={() => setUnitOverride("F")}
                 >
                   Fahrenheit (°F)
                 </Button>
@@ -117,4 +114,3 @@ export default function SettingsPage() {
     </AppShell>
   );
 }
-

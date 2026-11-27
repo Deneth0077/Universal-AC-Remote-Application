@@ -1,15 +1,34 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db/mongoose";
 import { User } from "@/lib/db/models/User";
-import { requireSession, verifyCsrfOrigin } from "@/lib/auth/session";
+import { GUEST_SESSION, requireSession, verifyCsrfOrigin } from "@/lib/auth/session";
 import { updateProfileSchema } from "@/lib/validations/auth";
 import { handleApiError, parseJsonBody } from "@/lib/api/helpers";
+
+const DEFAULT_PREFS = {
+  temperatureUnit: "C" as const,
+  theme: "system" as const,
+  hapticFeedback: true,
+  confirmPowerOff: false,
+};
 
 export async function GET() {
   try {
     const session = await requireSession();
-    await connectDB();
+    if (session.userId === GUEST_SESSION.userId) {
+      return NextResponse.json({
+        user: {
+          id: GUEST_SESSION.userId,
+          name: GUEST_SESSION.name,
+          email: GUEST_SESSION.email,
+          avatar: "",
+          isGuest: true,
+          preferences: DEFAULT_PREFS,
+        },
+      });
+    }
 
+    await connectDB();
     const user = await User.findById(session.userId);
     if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
@@ -21,6 +40,7 @@ export async function GET() {
         name: user.name,
         email: user.email,
         avatar: user.avatar || "",
+        isGuest: false,
         preferences: user.preferences,
         createdAt: user.createdAt,
       },
@@ -39,6 +59,19 @@ export async function PATCH(request: Request) {
     const session = await requireSession();
     const body = await parseJsonBody(request);
     const parsed = updateProfileSchema.parse(body);
+
+    if (session.userId === GUEST_SESSION.userId) {
+      return NextResponse.json({
+        user: {
+          id: GUEST_SESSION.userId,
+          name: parsed.name || GUEST_SESSION.name,
+          email: GUEST_SESSION.email,
+          avatar: parsed.avatar || "",
+          isGuest: true,
+          preferences: { ...DEFAULT_PREFS, ...parsed.preferences },
+        },
+      });
+    }
 
     await connectDB();
     const user = await User.findById(session.userId);
@@ -63,6 +96,7 @@ export async function PATCH(request: Request) {
         name: user.name,
         email: user.email,
         avatar: user.avatar || "",
+        isGuest: false,
         preferences: user.preferences,
       },
     });
@@ -70,4 +104,3 @@ export async function PATCH(request: Request) {
     return handleApiError(err);
   }
 }
-

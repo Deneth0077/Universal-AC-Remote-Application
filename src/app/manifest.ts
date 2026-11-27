@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "AC Remote",
     description:
       "Smart-home Universal AC Remote supporting Wi-Fi integrations and native Android IR bridge.",
-    start_url: "/dashboard",
+    start_url: "/",
     display: "standalone",
     background_color: "#090d16",
     theme_color: "#0284c7",

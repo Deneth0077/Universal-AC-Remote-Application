@@ -37,13 +37,17 @@ A production-quality, mobile-first Next.js App Router + MongoDB Atlas smart-home
    ```
    Brands, models, and remote configurations are automatically seeded on the first request to `/api/brands`.
 
-## Production Deployment
+## Deploy to Vercel
 
-1. Provision a **MongoDB Atlas** cluster and whitelist your hosting provider's IP (or configure VPC peering).
-2. Set `MONGODB_URI`, `JWT_SECRET`, `ENCRYPTION_KEY`, and `NEXT_PUBLIC_APP_URL` in your hosting environment (Vercel, Railway, Render, or Docker).
-3. Build and start:
-   ```bash
-   npm run build
-   npm run start
-   ```
-4. Verify database connectivity at `GET /api/health`.
+1. **MongoDB Atlas Network Access**:
+   - In MongoDB Atlas → **Network Access**, allow `0.0.0.0/0` (or configure Vercel IP/VPC) so Vercel's serverless functions can connect.
+2. **Push to GitHub / Import into Vercel**:
+   - Push this repository to GitHub, GitLab, or Bitbucket, or run `npx vercel` from the project root.
+3. **Configure Environment Variables in Vercel** (Project Settings → Environment Variables):
+   - `MONGODB_URI` — Your MongoDB Atlas connection string
+   - `JWT_SECRET` — Random 32+ character string (`openssl rand -base64 32`)
+   - `ENCRYPTION_KEY` — 64-character hex string (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`)
+   - `NEXT_PUBLIC_APP_URL` — Your production URL (e.g., `https://your-app.vercel.app`)
+4. **Deploy & Verify**:
+   - Deploy via Vercel dashboard or `npx vercel --prod`.
+   - Verify database connectivity at `https://your-app.vercel.app/api/health`.

@@ -24,6 +24,7 @@ import { ThemeToggle } from "./theme-toggle";
 import { Button } from "./ui/button";
 
 const NAV_ITEMS = [
+  { href: "/", label: "Remote", icon: Wind },
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/devices", label: "My ACs", icon: Wind },
   { href: "/brands", label: "Brands", icon: Cpu },
@@ -183,10 +184,10 @@ export function AppShell({
       {/* Mobile Bottom Nav */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 h-16 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md grid grid-cols-5">
         {[
-          { href: "/dashboard", label: "Home", icon: LayoutDashboard },
-          { href: "/devices", label: "Devices", icon: Wind },
-          { href: "/devices/new", label: "Add", icon: PlusCircle },
-          { href: "/favorites", label: "Favorites", icon: Star },
+          { href: "/", label: "Remote", icon: Wind },
+          { href: "/devices", label: "Devices", icon: LayoutDashboard },
+          { href: "/devices/new", label: "Add AC", icon: PlusCircle },
+          { href: "/brands", label: "Brands", icon: Cpu },
           { href: "/settings", label: "Settings", icon: Settings },
         ].map((item) => {
           const active = pathname === item.href;

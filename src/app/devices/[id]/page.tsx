@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { use, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -15,42 +15,35 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { ControlMethod } from "@/types/ac";
 
-export default function DeviceDetailsPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = use(params);
+interface DeviceRecord {
+  _id: string;
+  deviceName: string;
+  room?: string;
+  controlMethod: ControlMethod;
+  connectionStatus: string;
+  brandId?: { name?: string };
+  modelId?: { modelName?: string; modelNumber?: string; protocol?: string };
+  configuration?: { endpointUrl?: string; externalDeviceId?: string };
+}
+
+function DeviceEditForm({ device }: { device: DeviceRecord }) {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const id = device._id;
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["device", id],
-    queryFn: async () => {
-      const res = await fetch(`/api/devices/${id}`);
-      if (!res.ok) throw new Error("Failed to load device");
-      return res.json();
-    },
-  });
-
-  const device = data?.device;
-  const [deviceName, setDeviceName] = useState("");
-  const [room, setRoom] = useState("");
-  const [controlMethod, setControlMethod] = useState<ControlMethod>("unconfigured");
-  const [endpointUrl, setEndpointUrl] = useState("");
-  const [externalDeviceId, setExternalDeviceId] = useState("");
+  const [deviceName, setDeviceName] = useState(device.deviceName || "");
+  const [room, setRoom] = useState(device.room || "");
+  const [controlMethod, setControlMethod] = useState<ControlMethod>(
+    device.controlMethod || "unconfigured"
+  );
+  const [endpointUrl, setEndpointUrl] = useState(
+    device.configuration?.endpointUrl || ""
+  );
+  const [externalDeviceId, setExternalDeviceId] = useState(
+    device.configuration?.externalDeviceId || ""
+  );
   const [apiToken, setApiToken] = useState("");
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    if (device) {
-      setDeviceName(device.deviceName || "");
-      setRoom(device.room || "");
-      setControlMethod(device.controlMethod || "unconfigured");
-      setEndpointUrl(device.configuration?.endpointUrl || "");
-      setExternalDeviceId(device.configuration?.externalDeviceId || "");
-    }
-  }, [device]);
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -96,6 +89,147 @@ export default function DeviceDetailsPage({
   }
 
   return (
+    <div className="max-w-2xl mx-auto space-y-6">
+      <div className="flex items-center justify-between">
+        <Link href={`/remote/${id}`}>
+          <Button variant="ghost" size="sm">
+            <ArrowLeft className="h-4 w-4" />
+            Back to Remote
+          </Button>
+        </Link>
+        <Button variant="destructive" size="sm" onClick={handleDelete}>
+          <Trash2 className="h-4 w-4" />
+          Delete Device
+        </Button>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle>{device.deviceName}</CardTitle>
+            <Badge
+              variant={
+                device.connectionStatus === "connected" ? "success" : "warning"
+              }
+            >
+              {String(device.connectionStatus).replace(/_/g, " ")}
+            </Badge>
+          </div>
+          <CardDescription>
+            {device.brandId?.name} · {device.modelId?.modelName} (
+            {device.modelId?.modelNumber}) · Protocol:{" "}
+            <span className="font-mono">{device.modelId?.protocol}</span>
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSave} className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="deviceName">Device Name</Label>
+                <Input
+                  id="deviceName"
+                  value={deviceName}
+                  onChange={(e) => setDeviceName(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="room">Room</Label>
+                <Input
+                  id="room"
+                  value={room}
+                  onChange={(e) => setRoom(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="controlMethod">Control Method</Label>
+              <select
+                id="controlMethod"
+                className="flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-800 dark:bg-slate-950"
+                value={controlMethod}
+                onChange={(e) =>
+                  setControlMethod(e.target.value as ControlMethod)
+                }
+              >
+                <option value="wifi_webhook">Wi-Fi HTTP Bridge</option>
+                <option value="wifi_smartthings">Samsung SmartThings</option>
+                <option value="wifi_sensibo">Sensibo Cloud</option>
+                <option value="android_ir_bridge">Android IR Bridge</option>
+                <option value="unconfigured">Not Configured</option>
+              </select>
+            </div>
+
+            {controlMethod === "wifi_webhook" && (
+              <div className="space-y-1.5">
+                <Label htmlFor="endpointUrl">Endpoint URL</Label>
+                <Input
+                  id="endpointUrl"
+                  type="url"
+                  value={endpointUrl}
+                  onChange={(e) => setEndpointUrl(e.target.value)}
+                />
+              </div>
+            )}
+
+            {(controlMethod === "wifi_smartthings" ||
+              controlMethod === "wifi_sensibo") && (
+              <div className="space-y-1.5">
+                <Label htmlFor="externalDeviceId">External Device / Pod ID</Label>
+                <Input
+                  id="externalDeviceId"
+                  value={externalDeviceId}
+                  onChange={(e) => setExternalDeviceId(e.target.value)}
+                />
+              </div>
+            )}
+
+            {controlMethod.startsWith("wifi_") && (
+              <div className="space-y-1.5">
+                <Label htmlFor="apiToken">
+                  Update API Token / Key (leave blank to keep existing)
+                </Label>
+                <Input
+                  id="apiToken"
+                  type="password"
+                  placeholder="••••••••"
+                  value={apiToken}
+                  onChange={(e) => setApiToken(e.target.value)}
+                />
+              </div>
+            )}
+
+            <Button type="submit" disabled={saving}>
+              {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+              Save Changes
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+export default function DeviceDetailsPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = use(params);
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["device", id],
+    queryFn: async () => {
+      const res = await fetch(`/api/devices/${id}`);
+      if (!res.ok) throw new Error("Failed to load device");
+      return res.json();
+    },
+  });
+
+  const device: DeviceRecord | undefined = data?.device;
+
+  return (
     <AppShell title="Device Details">
       {isLoading ? (
         <Skeleton className="h-96 max-w-2xl mx-auto" />
@@ -107,127 +241,8 @@ export default function DeviceDetailsPage({
           </Link>
         </Card>
       ) : (
-        <div className="max-w-2xl mx-auto space-y-6">
-          <div className="flex items-center justify-between">
-            <Link href={`/remote/${id}`}>
-              <Button variant="ghost" size="sm">
-                <ArrowLeft className="h-4 w-4" />
-                Back to Remote
-              </Button>
-            </Link>
-            <Button variant="destructive" size="sm" onClick={handleDelete}>
-              <Trash2 className="h-4 w-4" />
-              Delete Device
-            </Button>
-          </div>
-
-          <Card>
-            <CardHeader>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <CardTitle>{device.deviceName}</CardTitle>
-                <Badge
-                  variant={
-                    device.connectionStatus === "connected" ? "success" : "warning"
-                  }
-                >
-                  {String(device.connectionStatus).replace(/_/g, " ")}
-                </Badge>
-              </div>
-              <CardDescription>
-                {device.brandId?.name} · {device.modelId?.modelName} (
-                {device.modelId?.modelNumber}) · Protocol:{" "}
-                <span className="font-mono">{device.modelId?.protocol}</span>
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleSave} className="space-y-4">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="deviceName">Device Name</Label>
-                    <Input
-                      id="deviceName"
-                      value={deviceName}
-                      onChange={(e) => setDeviceName(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="room">Room</Label>
-                    <Input
-                      id="room"
-                      value={room}
-                      onChange={(e) => setRoom(e.target.value)}
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="controlMethod">Control Method</Label>
-                  <select
-                    id="controlMethod"
-                    className="flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-800 dark:bg-slate-950"
-                    value={controlMethod}
-                    onChange={(e) =>
-                      setControlMethod(e.target.value as ControlMethod)
-                    }
-                  >
-                    <option value="wifi_webhook">Wi-Fi HTTP Bridge</option>
-                    <option value="wifi_smartthings">Samsung SmartThings</option>
-                    <option value="wifi_sensibo">Sensibo Cloud</option>
-                    <option value="android_ir_bridge">Android IR Bridge</option>
-                    <option value="unconfigured">Not Configured</option>
-                  </select>
-                </div>
-
-                {controlMethod === "wifi_webhook" && (
-                  <div className="space-y-1.5">
-                    <Label htmlFor="endpointUrl">Endpoint URL</Label>
-                    <Input
-                      id="endpointUrl"
-                      type="url"
-                      value={endpointUrl}
-                      onChange={(e) => setEndpointUrl(e.target.value)}
-                    />
-                  </div>
-                )}
-
-                {(controlMethod === "wifi_smartthings" ||
-                  controlMethod === "wifi_sensibo") && (
-                  <div className="space-y-1.5">
-                    <Label htmlFor="externalDeviceId">External Device / Pod ID</Label>
-                    <Input
-                      id="externalDeviceId"
-                      value={externalDeviceId}
-                      onChange={(e) => setExternalDeviceId(e.target.value)}
-                    />
-                  </div>
-                )}
-
-                {controlMethod.startsWith("wifi_") && (
-                  <div className="space-y-1.5">
-                    <Label htmlFor="apiToken">
-                      Update API Token / Key (leave blank to keep existing)
-                    </Label>
-                    <Input
-                      id="apiToken"
-                      type="password"
-                      placeholder="••••••••"
-                      value={apiToken}
-                      onChange={(e) => setApiToken(e.target.value)}
-                    />
-                  </div>
-                )}
-
-                <Button type="submit" disabled={saving}>
-                  {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-                  Save Changes
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-        </div>
+        <DeviceEditForm key={device._id} device={device} />
       )}
     </AppShell>
   );
 }
-
