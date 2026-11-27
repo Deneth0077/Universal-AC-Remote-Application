@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Universal AC Remote</string>
+    <string name="title_activity_main">Universal AC Remote</string>
+    <string name="package_name">com.universalac.remote</string>
+    <string name="custom_url_scheme">com.universalac.remote</string>
+</resources>

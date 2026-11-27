@@ -51,3 +51,14 @@ A production-quality, mobile-first Next.js App Router + MongoDB Atlas smart-home
 4. **Deploy & Verify**:
    - Deploy via Vercel dashboard or `npx vercel --prod`.
    - Verify database connectivity at `https://your-app.vercel.app/api/health`.
+
+## Android APK Build (Capacitor + Native IR Blaster)
+
+This repository includes a pre-configured `android/` Capacitor project with a native `AndroidIRBridge` (`ConsumerIrManager`) in `android/app/src/main/java/com/universalac/remote/AndroidIRBridge.java`:
+
+1. Set your live Vercel URL in `capacitor.config.ts` (`server.url`).
+2. Sync Capacitor:
+   ```bash
+   npm run cap:sync
+   ```
+3. Open `android/` in **Android Studio** (or run `cd android && ./gradlew assembleDebug` with JDK 17+ and Android SDK installed) to build the installable APK.
